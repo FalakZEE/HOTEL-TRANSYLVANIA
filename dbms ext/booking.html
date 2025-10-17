@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Hotel Booking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>WELCOME TO HOTEL TRANSYLVANIA</h1>
+        <p>Experience the Magic of Transylvanian Hospitality</p>
+    </header>
+    
+    <section class="booking">
+        <h2>Book Your Stay</h2>
+        <form action="http://localhost:8000/submit_booking" method="POST">
+
+            <!-- Full Name -->
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required>
+            
+            <!-- Email -->
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+            
+            <!-- Contact Number -->
+            <label for="contact">Contact Number:</label>
+            <input type="tel" id="contact" name="contact" placeholder="+91 9876543210" maxlength="15" pattern="^\+?[0-9\s\-]{7,15}$" required>
+            
+            <!-- Address -->
+            <label for="address">Address:</label>
+            <textarea id="address" name="address" rows="3" placeholder="Street, City, State, Zip Code" required></textarea>
+            
+            <!-- Check-in Date -->
+            <label for="checkin">Check-in Date:</label>
+            <!--<input type="date" id="checkin" name="checkin" required>-->
+            <input type="date" id="checkin" name="checkin" min="2025-01-01" required>
+            
+            <!-- Check-out Date -->
+            <label for="checkout">Check-out Date:</label>
+            <input type="date" id="checkout" name="checkout" min="2025-01-01"required>
+            
+            <!-- Room Type -->
+            <label for="room">Room Type:</label>
+            <select id="room" name="room">
+                <option value="deluxe">Deluxe Room (RS.5000)</option>
+                <option value="suite">Suite (RS.50000)</option>
+                <option value="presidential">Presidential Suite (RS. 5000000)</option>
+            </select>
+
+            <!-- Total Price -->
+<label>Total Price (incl. ₹500 taxes):</label>
+<p id="total-price">₹0</p>
+
+
+            <!-- Number of Guests -->
+            <label for="guests">Number of Adults:</label>
+            <select id="guests" name="guests">
+                <option value="1">1 Adult</option>
+                <option value="2">2 Adults</option>
+                <option value="3">3 Adults</option>
+            </select>
+
+           <!-- Number of Guests -->
+           <label for="guests">Number of Children:</label>
+           <select id="guests" name="guests">
+                <option value="1">0 Child</option>
+                <option value="2">1 Child</option>
+                <option value="3">2 Child</option>
+                <option value="4">3 Child</option>
+            </select>            
+
+        
+
+            <!-- Submit Button -->
+            
+            <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+            <button id="rzp-button1">Pay Now</button>
+            <script>
+                var options = {
+                    "key": "rzp_test_S6QrQR09bdVJSL", // Replace with your Razorpay key_id
+                    "amount": 50000, // Amount in paise (e.g., 50000 = ₹500)
+                    "currency": "INR",
+                    "name": "Royal Grand Hotel",
+                    "description": "Hotel Booking Payment",
+                    "image": "https://example.com/your_logo.jpg", // Optional
+                    "handler": function (response){
+                        alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                        // Optionally, call your server to store the payment info in DB
+                    },
+                    "prefill": {
+                        "name": "Customer Name",
+                        "email": "email@example.com",
+                        "contact": "9999999999"
+                    },
+                    "theme": {
+                        "color": "#3399cc"
+                    }
+                };
+            
+                var rzp1 = new Razorpay(options);
+                document.getElementById('rzp-button1').onclick = function(e){
+                    rzp1.open();
+                    e.preventDefault();
+                }
+            </script>
+
+<!--<button type="submit">Submit</button>-->
+
+
+        </form>
+
+
+
+
+        
+        <!-- Vacancy Information -->
+        <p id="vacancy-info"></p>
+    </section>
+
+    <script>
+        // Format the card number input
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\D/g, "").substring(0, 16);
+            let formattedValue = value.replace(/(\d{4})(?=\d)/g, "$1 ");
+            input.value = formattedValue;
+        }
+
+        // Update room vacancy information
+        function updateVacancy() {
+            const roomType = document.getElementById("room").value;
+            fetch("http://localhost:8000/get_vacancy")
+                .then(response => response.json())
+                .then(data => {
+                    const vacancyInfo = data[roomType] || "Unavailable";
+                    document.getElementById("vacancy-info").textContent = "Vacancy: " + vacancyInfo;
+                });
+        }
+        window.onload = updateVacancy;
+
+
+
+
+
+        function calculateTotalPrice() {
+    const checkin = new Date(document.getElementById("checkin").value);
+    const checkout = new Date(document.getElementById("checkout").value);
+    const roomType = document.getElementById("room").value;
+
+    let pricePerNight = 0;
+    if (roomType === "deluxe") pricePerNight = 12000;
+    else if (roomType === "suite") pricePerNight = 24000;
+    else if (roomType === "presidential") pricePerNight = 40000;
+
+    if (checkin && checkout && checkout > checkin) {
+        const nights = (checkout - checkin) / (1000 * 60 * 60 * 24);
+        const total = (pricePerNight * nights) + 500; // ₹500 fixed tax
+        document.getElementById("total-price").textContent = "₹" + total;
+    } else {
+        document.getElementById("total-price").textContent = "₹0";
+    }
+}
+
+// Attach listeners
+document.getElementById("checkin").addEventListener("change", calculateTotalPrice);
+document.getElementById("checkout").addEventListener("change", calculateTotalPrice);
+document.getElementById("room").addEventListener("change", calculateTotalPrice);
+
+    </script>
+</body>
+</html>
